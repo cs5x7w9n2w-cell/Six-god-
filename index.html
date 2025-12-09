@@ -1,0 +1,819 @@
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8" />
+	<title>Career Explorer - Mini App</title>
+	<style>
+		* {
+			box-sizing: border-box;
+			font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+		}
+
+		body {
+			margin: 0;
+			background: #f5f5f7;
+			color: #222;
+		}
+
+		header {
+			background: #ffffff;
+			border-bottom: 1px solid #ddd;
+			padding: 12px 24px;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			position: sticky;
+			top: 0;
+			z-index: 10;
+		}
+
+		header h1 {
+			font-size: 20px;
+			margin: 0;
+		}
+
+		header button {
+			padding: 6px 12px;
+			border-radius: 999px;
+			border: 1px solid #ccc;
+			background: #fff;
+			cursor: pointer;
+			font-size: 13px;
+		}
+
+		main {
+			max-width: 1000px;
+			margin: 0 auto;
+			padding: 24px 16px 40px;
+		}
+
+		.screen {
+			display: none;
+			animation: fadeIn 0.2s ease-out;
+		}
+
+		.screen.active {
+			display: block;
+		}
+
+		@keyframes fadeIn {
+			from {
+				opacity: 0;
+				transform: translateY(4px);
+			}
+
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+
+		.search-bar {
+			margin: 24px 0;
+		}
+
+		.search-bar input {
+			width: 100%;
+			padding: 12px 16px;
+			border-radius: 999px;
+			border: 1px solid #ccc;
+			font-size: 14px;
+		}
+
+		.subtext {
+			font-size: 12px;
+			color: #666;
+			margin-top: 4px;
+		}
+
+		.grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+			gap: 16px;
+		}
+
+		.module-card,
+		.card,
+		.post-card {
+			background: #fff;
+			border-radius: 16px;
+			padding: 16px;
+			border: 1px solid #e3e3ea;
+			box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+		}
+
+		.module-card {
+			cursor: pointer;
+			transition: transform 0.1s ease, box-shadow 0.1s ease;
+		}
+
+		.module-card:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+		}
+
+		.module-title {
+			font-weight: 600;
+			margin-bottom: 8px;
+		}
+
+		.tag {
+			display: inline-block;
+			padding: 2px 8px;
+			border-radius: 999px;
+			background: #f0f0ff;
+			font-size: 11px;
+			margin-right: 4px;
+			margin-bottom: 4px;
+		}
+
+		.btn-primary {
+			padding: 10px 16px;
+			border-radius: 999px;
+			border: none;
+			background: #4b6bfb;
+			color: #fff;
+			cursor: pointer;
+			font-size: 14px;
+			font-weight: 500;
+		}
+
+		.btn-secondary {
+			padding: 8px 14px;
+			border-radius: 999px;
+			border: 1px solid #ccc;
+			background: #fff;
+			cursor: pointer;
+			font-size: 13px;
+			margin-right: 8px;
+		}
+
+		.section-title {
+			font-size: 20px;
+			font-weight: 600;
+			margin-bottom: 8px;
+		}
+
+		.section-subtitle {
+			font-size: 13px;
+			color: #666;
+			margin-bottom: 16px;
+		}
+
+		.filters {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+			gap: 12px;
+			margin-bottom: 16px;
+		}
+
+		label {
+			font-size: 12px;
+			color: #555;
+			display: block;
+			margin-bottom: 4px;
+		}
+
+		select {
+			width: 100%;
+			padding: 8px 10px;
+			border-radius: 999px;
+			border: 1px solid #ccc;
+			font-size: 13px;
+			background: #fff;
+		}
+
+		.avatar {
+			width: 40px;
+			height: 40px;
+			border-radius: 50%;
+			background: linear-gradient(135deg, #4b6bfb, #9b8cff);
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			color: #fff;
+			font-weight: 600;
+			margin-right: 8px;
+			flex-shrink: 0;
+		}
+
+		.card-header {
+			display: flex;
+			align-items: center;
+			margin-bottom: 8px;
+		}
+
+		.muted {
+			font-size: 12px;
+			color: #777;
+		}
+
+		.story-media {
+			background: #f0f2ff;
+			border-radius: 12px;
+			padding: 12px;
+			margin: 12px 0;
+			font-size: 13px;
+			color: #444;
+		}
+
+		.layout-two-col {
+			display: grid;
+			grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+			gap: 16px;
+		}
+
+		@media (max-width: 768px) {
+			.layout-two-col {
+				grid-template-columns: 1fr;
+			}
+		}
+
+		a.course-link {
+			font-size: 14px;
+			text-decoration: none;
+			border-bottom: 1px dashed #4b6bfb;
+		}
+
+		.faq-list li {
+			cursor: pointer;
+			padding: 6px 0;
+			font-size: 13px;
+		}
+
+		.faq-list li:hover {
+			text-decoration: underline;
+		}
+
+		.question-input {
+			margin-top: 16px;
+		}
+
+		.question-input textarea {
+			width: 100%;
+			min-height: 70px;
+			padding: 8px 10px;
+			border-radius: 12px;
+			border: 1px solid #ccc;
+			resize: vertical;
+			font-size: 13px;
+		}
+
+		.hint {
+			font-size: 11px;
+			color: #888;
+			margin-top: 4px;
+		}
+
+		.pill-row {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 8px;
+			margin-bottom: 16px;
+		}
+
+		.pill {
+			padding: 8px 12px;
+			border-radius: 999px;
+			border: 1px solid #ccc;
+			font-size: 13px;
+			background: #fff;
+			cursor: pointer;
+		}
+
+		.pill:hover {
+			background: #f2f2f2;
+		}
+
+		.alert {
+			margin-top: 12px;
+			font-size: 13px;
+			padding: 8px 10px;
+			border-radius: 8px;
+			background: #ecfdf3;
+			border: 1px solid #bbf7d0;
+			color: #166534;
+			display: none;
+		}
+
+		.alert.show {
+			display: block;
+		}
+	</style>
+</head>
+
+<body>
+	<header>
+		<h1>Career Explorer</h1>
+		<button onclick="showScreen('home-screen')">Home</button>
+	</header>
+
+	<main>
+		<!-- HOME SCREEN -->
+		<section id="home-screen" class="screen active">
+			<h2 class="section-title">Homepage / 首页</h2>
+			<p class="section-subtitle">
+				Explore alumni stories, learning paths, real projects, and student community.
+			</p>
+
+			<div class="search-bar">
+				<input type="text" placeholder="Which field do you want to explore?" aria-label="Which field do you want to explore?" />
+				<div class="subtext">你想探索哪个领域？（例如：法律、电商、科技…）</div>
+			</div>
+
+			<h3 class="section-subtitle" style="font-size:14px;margin-top:24px;">Quick access · 快捷入口</h3>
+			<div class="grid">
+				<div class="module-card" onclick="showScreen('stories-filter-screen')">
+					<div class="module-title">View Stories / 看故事</div>
+					<div class="muted">Filter and browse alumni cases by industry, year, role, city.</div>
+				</div>
+				<div class="module-card" onclick="showScreen('paths-interest-screen')">
+					<div class="module-title">Find Paths / 找路径</div>
+					<div class="muted">Choose a field and jump to related online courses.</div>
+				</div>
+				<div class="module-card" onclick="showScreen('projects-list-screen')">
+					<div class="module-title">Work on Projects / 做项目</div>
+					<div class="muted">Apply for real projects with different levels and durations.</div>
+				</div>
+				<div class="module-card" onclick="showScreen('community-screen')">
+					<div class="module-title">Join Community / 加入社区</div>
+					<div class="muted">Discuss, ask questions, and learn from peers.</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- VIEW STORIES: PAGE 1 - FILTERS -->
+		<section id="stories-filter-screen" class="screen">
+			<h2 class="section-title">View Stories · 看故事</h2>
+			<p class="section-subtitle">
+				Page 1: Filter alumni cases by industry, graduation year, current position, work city.
+			</p>
+
+			<div class="filters">
+				<div>
+					<label for="filter-industry">Industry / 行业</label>
+					<select id="filter-industry">
+						<option>Any</option>
+						<option>Technology</option>
+						<option>Law</option>
+						<option>E-commerce</option>
+						<option>Consulting</option>
+					</select>
+				</div>
+				<div>
+					<label for="filter-year">Graduation year / 毕业年份</label>
+					<select id="filter-year">
+						<option>Any</option>
+						<option>2018</option>
+						<option>2019</option>
+						<option>2020</option>
+						<option>2021</option>
+					</select>
+				</div>
+				<div>
+					<label for="filter-role">Current position / 当前职位</label>
+					<select id="filter-role">
+						<option>Any</option>
+						<option>Product Manager</option>
+						<option>UX Designer</option>
+						<option>Legal Counsel</option>
+						<option>Data Analyst</option>
+					</select>
+				</div>
+				<div>
+					<label for="filter-city">Work city / 工作城市</label>
+					<select id="filter-city">
+						<option>Any</option>
+						<option>Shanghai</option>
+						<option>Beijing</option>
+						<option>Shenzhen</option>
+						<option>Paris</option>
+					</select>
+				</div>
+			</div>
+
+			<button class="btn-primary" onclick="showScreen('stories-list-screen')">
+				Show alumni stories
+			</button>
+			<button class="btn-secondary" onclick="showScreen('home-screen')">Back to Home</button>
+		</section>
+
+		<!-- VIEW STORIES: PAGE 2 - CASE CARDS -->
+		<section id="stories-list-screen" class="screen">
+			<h2 class="section-title">Alumni Stories · 校友案例</h2>
+			<p class="section-subtitle">
+				Page 2: Case cards with alumni photo, name, current profession, work city.
+			</p>
+
+			<div class="grid">
+				<div class="card" onclick="openStory('alice')">
+					<div class="card-header">
+						<div class="avatar">A</div>
+						<div>
+							<div><strong>Alice Wang</strong></div>
+							<div class="muted">Product Manager · Shanghai</div>
+						</div>
+					</div>
+					<div class="muted">From design student to tech product manager in 3 years.</div>
+				</div>
+				<div class="card" onclick="openStory('ben')">
+					<div class="card-header">
+						<div class="avatar">B</div>
+						<div>
+							<div><strong>Ben Li</strong></div>
+							<div class="muted">International Lawyer · Paris</div>
+						</div>
+					</div>
+					<div class="muted">Switched from engineering to international law.</div>
+				</div>
+				<div class="card" onclick="openStory('chen')">
+					<div class="card-header">
+						<div class="avatar">C</div>
+						<div>
+							<div><strong>Chen Yu</strong></div>
+							<div class="muted">E-commerce Ops · Beijing</div>
+						</div>
+					</div>
+					<div class="muted">Built a career in cross-border e-commerce.</div>
+				</div>
+			</div>
+
+			<div style="margin-top:16px;">
+				<button class="btn-secondary" onclick="showScreen('stories-filter-screen')">Back to filters</button>
+				<button class="btn-secondary" onclick="showScreen('home-screen')">Back to Home</button>
+			</div>
+		</section>
+
+		<!-- VIEW STORIES: PAGE 3 - DETAIL PAGE -->
+		<section id="stories-detail-screen" class="screen">
+			<h2 class="section-title" id="story-name">Alumnus Story</h2>
+			<p class="section-subtitle" id="story-meta"></p>
+
+			<div class="layout-two-col">
+				<div>
+					<div class="story-media" id="story-media">
+						<!-- Simulated video/image & text -->
+					</div>
+					<div id="story-text" style="font-size:13px;line-height:1.5;"></div>
+				</div>
+				<div>
+					<h3 style="font-size:14px;margin-top:0;">Showcased skills / 能力展示</h3>
+					<div id="story-skills"></div>
+
+					<h3 style="font-size:14px;margin-top:16px;">Recommended entry resources / 入门资源推荐</h3>
+					<ul id="story-resources" style="font-size:13px;padding-left:18px;"></ul>
+				</div>
+			</div>
+
+			<div style="margin-top:16px;">
+				<button class="btn-secondary" onclick="showScreen('stories-list-screen')">Back to list</button>
+				<button class="btn-secondary" onclick="showScreen('home-screen')">Back to Home</button>
+			</div>
+		</section>
+
+		<!-- FIND PATHS: PAGE 1 - SELECT FIELD -->
+		<section id="paths-interest-screen" class="screen">
+			<h2 class="section-title">Find Paths · 找路径</h2>
+			<p class="section-subtitle">
+				Page 1: Choose an interest field (Law, E-commerce, Technology, etc.).
+			</p>
+
+			<div class="pill-row">
+				<button class="pill" onclick="openPath('law')">Law / 法律</button>
+				<button class="pill" onclick="openPath('ecommerce')">E-commerce / 电商</button>
+				<button class="pill" onclick="openPath('tech')">Technology / 科技</button>
+				<button class="pill" onclick="openPath('design')">UX & Product Design</button>
+			</div>
+
+			<button class="btn-secondary" onclick="showScreen('home-screen')">Back to Home</button>
+		</section>
+
+		<!-- FIND PATHS: PAGE 2 - COURSE PAGE EXAMPLE -->
+		<section id="paths-course-screen" class="screen">
+			<h2 class="section-title" id="path-title">Selected path</h2>
+			<p class="section-subtitle">
+				Page 2: Example of redirecting to relevant course pages (Coursera, etc.).
+			</p>
+
+			<div class="card">
+				<p id="path-description" style="font-size:13px;"></p>
+				<p style="font-size:13px;margin-top:12px;">
+					Example course:
+					<a id="path-course-link" class="course-link" href="#" target="_blank" rel="noreferrer">
+						Open example course page
+					</a>
+				</p>
+				<p class="hint">
+					In a real product, this button would take you directly to the course platform.
+				</p>
+			</div>
+
+			<div style="margin-top:16px;">
+				<button class="btn-secondary" onclick="showScreen('paths-interest-screen')">Back to fields</button>
+				<button class="btn-secondary" onclick="showScreen('home-screen')">Back to Home</button>
+			</div>
+		</section>
+
+		<!-- WORK ON PROJECTS: PAGE 1 - PROJECT LIST -->
+		<section id="projects-list-screen" class="screen">
+			<h2 class="section-title">Work on Projects · 做项目</h2>
+			<p class="section-subtitle">
+				Page 1: Open project applications, with difficulty and estimated time.
+			</p>
+
+			<div class="grid">
+				<div class="card" onclick="openProject('ux')">
+					<div><strong>UX Research for Student App</strong></div>
+					<div class="muted" style="margin-top:4px;">
+						Difficulty: Beginner · Estimated: 6 hrs
+					</div>
+					<div class="muted" style="margin-top:8px;">
+						Interview students and map their journey using an app.
+					</div>
+				</div>
+				<div class="card" onclick="openProject('branding')">
+					<div><strong>Branding for Non-profit Campaign</strong></div>
+					<div class="muted" style="margin-top:4px;">
+						Difficulty: Advanced · Estimated: 12 hrs
+					</div>
+					<div class="muted" style="margin-top:8px;">
+						Create visual identity and key messages for a climate NGO.
+					</div>
+				</div>
+			</div>
+
+			<button class="btn-secondary" style="margin-top:16px;" onclick="showScreen('home-screen')">
+				Back to Home
+			</button>
+		</section>
+
+		<!-- WORK ON PROJECTS: PAGE 2 - PROJECT DETAIL -->
+		<section id="project-detail-screen" class="screen">
+			<h2 class="section-title" id="project-title">Project detail</h2>
+			<p class="section-subtitle" id="project-meta"></p>
+
+			<div class="card">
+				<h3 style="font-size:14px;margin-top:0;">Background / 背景介绍</h3>
+				<p id="project-background" style="font-size:13px;"></p>
+
+				<h3 style="font-size:14px;margin-top:16px;">Task requirements / 任务要求</h3>
+				<ul id="project-tasks" style="font-size:13px;padding-left:18px;"></ul>
+
+				<h3 style="font-size:14px;margin-top:16px;">Submission method / 提交方式</h3>
+				<p id="project-submission" style="font-size:13px;"></p>
+
+				<h3 style="font-size:14px;margin-top:16px;">Exemplary work showcase / 优秀作品展示</h3>
+				<p id="project-showcase" style="font-size:13px;"></p>
+
+				<button class="btn-primary" onclick="applyProject()">Apply with one click / 一键申请</button>
+				<div id="apply-alert" class="alert">Application submitted! / 已提交申请 ✅</div>
+			</div>
+
+			<div style="margin-top:16px;">
+				<button class="btn-secondary" onclick="showScreen('projects-list-screen')">Back to projects</button>
+				<button class="btn-secondary" onclick="showScreen('home-screen')">Back to Home</button>
+			</div>
+		</section>
+
+		<!-- JOIN COMMUNITY: COMMUNITY PAGE -->
+		<section id="community-screen" class="screen">
+			<h2 class="section-title">Community · 社区</h2>
+			<p class="section-subtitle">
+				The upper section shows hot discussion posts. At the bottom there is an input box,
+				and above it "You might want to ask..." with common questions.
+			</p>
+
+			<h3 style="font-size:14px;margin-top:4px;">Hot discussion posts / 热门讨论帖</h3>
+			<div class="grid">
+				<div class="post-card">
+					<strong>How did you decide your career direction?</strong>
+					<p class="muted" style="margin-top:6px;">
+						56 replies · Board: Career Stories / 职业故事
+					</p>
+				</div>
+				<div class="post-card">
+					<strong>Portfolio tips for beginners?</strong>
+					<p class="muted" style="margin-top:6px;">
+						34 replies · Board: Design / 设计版
+					</p>
+				</div>
+				<div class="post-card">
+					<strong>Is it too late to switch to tech?</strong>
+					<p class="muted" style="margin-top:6px;">
+						21 replies · Board: Career Change / 转行讨论
+					</p>
+				</div>
+			</div>
+
+			<div style="margin-top:24px;">
+				<h3 style="font-size:14px;margin-top:0;">You might want to ask… / 猜你想问：</h3>
+				<ul class="faq-list" style="list-style:none;padding-left:0;font-size:13px;">
+					<li onclick="openFAQ('major')">Can I change my major in my 3rd year?</li>
+					<li onclick="openFAQ('internship')">How to find my first internship?</li>
+					<li onclick="openFAQ('english')">Is English level important for overseas jobs?</li>
+				</ul>
+
+				<div id="faq-answer" class="card" style="margin-top:8px;display:none;font-size:13px;"></div>
+			</div>
+
+			<div class="question-input">
+				<label for="community-question">Ask the community a question / 向社区提问：</label>
+				<textarea id="community-question" placeholder="Type your question here..."></textarea>
+				<div class="hint">
+					(In a real app this would post to the forum. Here it is for demonstration only.)
+				</div>
+			</div>
+
+			<button class="btn-secondary" style="margin-top:16px;" onclick="showScreen('home-screen')">
+				Back to Home
+			</button>
+		</section>
+	</main>
+
+	<script>
+		// -------- BASIC NAVIGATION --------
+		function showScreen(id) {
+			document.querySelectorAll('.screen').forEach(function(el) {
+				el.classList.remove('active');
+			});
+			var target = document.getElementById(id);
+			if (target) target.classList.add('active');
+			// reset small UI states when switching
+			var alertEl = document.getElementById('apply-alert');
+			if (alertEl) alertEl.classList.remove('show');
+		}
+
+		// -------- STORIES DATA & LOGIC --------
+		var stories = {
+			alice: {
+				name: "Alice Wang",
+				meta: "Product Manager · Shanghai · Class of 2019",
+				media: "🎬 Story video placeholder: Alice shares how she turned design projects into a tech PM career.",
+				text: "Alice studied design and joined a student product club. She interned at a startup, where she learned to work with engineers and understand users. After graduation, she became an Associate Product Manager and gradually took the lead on mobile features.",
+				skills: ["User Research", "Roadmapping", "Cross-functional Collaboration", "Prototyping"],
+				resources: [
+					"Intro to Product Management – beginner-friendly online course",
+					"How to talk to users – classic user interview guide",
+					"Sample product case studies on Medium"
+				]
+			},
+			ben: {
+				name: "Ben Li",
+				meta: "International Lawyer · Paris · Class of 2018",
+				media: "🎬 Story video placeholder: Ben explains why he switched from engineering to international law.",
+				text: "Ben majored in engineering but discovered a passion for public policy and law. He joined moot court competitions and took exchange programs. After law school, he joined a firm focusing on international trade cases.",
+				skills: ["Legal Research", "Argumentation", "Cross-cultural Communication"],
+				resources: [
+					"International Law foundations – course example",
+					"Moot court introduction videos",
+					"Basic legal writing handbooks"
+				]
+			},
+			chen: {
+				name: "Chen Yu",
+				meta: "E-commerce Operations · Beijing · Class of 2020",
+				media: "📷 Story photo + text: Chen shows screenshots of campaign dashboards.",
+				text: "Chen got into e-commerce via campus ambassador programs. She later managed online store operations, learned how to analyze traffic data, and optimized product pages for conversion.",
+				skills: ["Data Analysis", "Campaign Management", "Content Optimization"],
+				resources: [
+					"E-commerce fundamentals – online learning path",
+					"Beginner Excel / Sheets for data",
+					"Case studies of successful online campaigns"
+				]
+			}
+		};
+
+		function openStory(key) {
+			var s = stories[key];
+			if (!s) return;
+			document.getElementById('story-name').textContent = s.name;
+			document.getElementById('story-meta').textContent = s.meta;
+			document.getElementById('story-media').textContent = s.media;
+			document.getElementById('story-text').textContent = s.text;
+
+			var skillsContainer = document.getElementById('story-skills');
+			skillsContainer.innerHTML = "";
+			s.skills.forEach(function(skill) {
+				var span = document.createElement('span');
+				span.className = 'tag';
+				span.textContent = skill;
+				skillsContainer.appendChild(span);
+			});
+
+			var resourcesContainer = document.getElementById('story-resources');
+			resourcesContainer.innerHTML = "";
+			s.resources.forEach(function(r) {
+				var li = document.createElement('li');
+				li.textContent = r;
+				resourcesContainer.appendChild(li);
+			});
+
+			showScreen('stories-detail-screen');
+		}
+
+		// -------- FIND PATHS DATA & LOGIC --------
+		var paths = {
+			law: {
+				title: "Law Path · 法律路径",
+				description: "Example: After choosing Law, you are redirected to an International Law course page.",
+				courseUrl: "https://www.coursera.org/search?query=international%20law"
+			},
+			ecommerce: {
+				title: "E-commerce Path · 电商路径",
+				description: "Example: You see a list of e-commerce fundamentals and digital marketing courses.",
+				courseUrl: "https://www.coursera.org/search?query=e-commerce"
+			},
+			tech: {
+				title: "Technology Path · 科技路径",
+				description: "Example: You are redirected to introductory coding and computer science courses.",
+				courseUrl: "https://www.coursera.org/search?query=computer%20science"
+			},
+			design: {
+				title: "UX & Product Design Path",
+				description: "Example: You are shown UX design and product design learning paths.",
+				courseUrl: "https://www.coursera.org/search?query=ux%20design"
+			}
+		};
+
+		function openPath(key) {
+			var p = paths[key];
+			if (!p) return;
+			document.getElementById('path-title').textContent = p.title;
+			document.getElementById('path-description').textContent = p.description;
+			var link = document.getElementById('path-course-link');
+			link.href = p.courseUrl;
+			link.textContent = "Go to example course page";
+			showScreen('paths-course-screen');
+		}
+
+		// -------- PROJECTS DATA & LOGIC --------
+		var projects = {
+			ux: {
+				title: "UX Research for Student App",
+				meta: "Difficulty: Beginner · Estimated 6 hrs",
+				background: "A student service app wants to understand how students choose courses and manage deadlines.",
+				tasks: [
+					"Plan 3–5 user interviews with classmates.",
+					"Create a simple journey map based on findings.",
+					"Summarize 3 key pain points and 3 opportunities."
+				],
+				submission: "Submit a PDF with your interview notes, journey map, and key insights.",
+				showcase: "Example: A clear journey map with sticky-note style insights and simple diagrams."
+			},
+			branding: {
+				title: "Branding for Non-profit Campaign",
+				meta: "Difficulty: Advanced · Estimated 12 hrs",
+				background: "A climate-focused NGO wants to raise awareness among university students.",
+				tasks: [
+					"Research student attitudes towards climate topics.",
+					"Propose a visual style (colors, typography, logo concept).",
+					"Design 2 posters and 1 social media graphic."
+				],
+				submission: "Submit a slide deck or PDF with your research summary and visual proposals.",
+				showcase: "Example: Before/after poster designs and a consistent visual identity kit."
+			}
+		};
+
+		function openProject(key) {
+			var p = projects[key];
+			if (!p) return;
+			document.getElementById('project-title').textContent = p.title;
+			document.getElementById('project-meta').textContent = p.meta;
+			document.getElementById('project-background').textContent = p.background;
+
+			var tasksEl = document.getElementById('project-tasks');
+			tasksEl.innerHTML = "";
+			p.tasks.forEach(function(t) {
+				var li = document.createElement('li');
+				li.textContent = t;
+				tasksEl.appendChild(li);
+			});
+
+			document.getElementById('project-submission').textContent = p.submission;
+			document.getElementById('project-showcase').textContent = p.showcase;
+			showScreen('project-detail-screen');
+		}
+
+		function applyProject() {
+			var alertEl = document.getElementById('apply-alert');
+			alertEl.classList.add('show');
+		}
+
+		// -------- COMMUNITY FAQ LOGIC --------
+		function openFAQ(type) {
+			var answerEl = document.getElementById('faq-answer');
+			var text = "";
+			if (type === 'major') {
+				text = "Many students change their major in the 2nd or 3rd year. Check your university's policy, talk to your advisor, and prepare a short motivation statement explaining why you want to switch.";
+			} else if (type === 'internship') {
+				text = "Start with your school's career center, alumni network, and job platforms. Prepare a simple CV and portfolio (even with class projects), and ask seniors to review them.";
+			} else if (type === 'english') {
+				text = "English level helps with overseas roles, but it can be improved. Focus on practical skills: reading job descriptions, writing emails, and joining English discussion groups.";
+			}
+			answerEl.style.display = "block";
+			answerEl.textContent = text;
+		}
+	</script>
+</body>
+
+</html>
